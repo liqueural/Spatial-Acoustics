@@ -1,0 +1,134 @@
+空间数据集标注
+第二周计划：学习 Spatial Audio-CoT 标注与生成小样本
+本周任务：
+（1）学习 Spatial Audio-CoT 的标注方式
+要求：理解本项目中 CoT 不是普通自由文本解释，而是围绕空间音频任务构建的结构化中间推理过程。需要明确每条 Spatial Audio-CoT 至少包含以下几个部分：
+Step 1: 识别场景中的声源类别（语义信息）；
+Step 2: 描述每个声源的空间状态，例如方向、距离、运动趋势；
+Step 3: 将问题中的条件与声源的语义-空间状态进行匹配；
+Step 4: 推导最终答案。
+需要整理出一份初版标注规范，包括：
+1.  什么是 Spatial Audio-CoT； 
+2.  每条 CoT 应该包含哪些信息； 
+3.  哪些信息必须来自 metadata； 
+4.  哪些信息可以由大模型辅助生成； 
+5.  哪些 CoT 是错误的，例如方向写反、声源身份混淆、引入不存在的信息等。 
+示例：
+Question:
+Which sound source is coming from the left side?
+
+Answer:
+Dog bark.
+
+Spatial Audio-CoT:
+First, identify the sound sources in the scene: dog bark and speech.
+Next, determine their spatial states: the dog bark is located on the left side, while the speech is located on the right side.
+The question asks for the sound source coming from the left side.
+Only the dog bark satisfies this spatial condition.
+Therefore, the answer is dog bark.
+
+---
+（2）设计三类基础空间问题模板
+第一类：静态方位判断
+Where is the {source} coming from?
+Which sound source is coming from the left side?
+第二类：相对空间关系比较
+Which sound source is more to the left, {source_A} or {source_B}?
+Is {source_A} located to the left of {source_B}?
+第三类：简单运动趋势判断
+Is the {source} approaching or moving away from the listener?
+Which source is moving away from the listener?
+要求整理出：
+question_templates_v1.json
+每类问题至少设计 3-5 个模板。
+
+---
+（3）学习使用大模型生成 QA-CoT 草稿
+要求：学习如何把结构化 metadata 输入给大模型，例如 Qwen, GLM 等，让模型生成问题、答案和 Spatial Audio-CoT 草稿。
+输入给大模型的内容应该是结构化信息，例如：
+{
+  "scene_id": "sim_0001",
+  "sources": [
+    {
+      "source_id": "S1",
+      "semantic_label": "dog bark",
+      "direction": "left",
+      "distance": 2.0,
+      "motion": "static"
+    },
+    {
+      "source_id": "S2",
+      "semantic_label": "speech",
+      "direction": "right",
+      "distance": 2.5,
+      "motion": "static"
+    }
+  ],
+  "task_type": "relative_position"
+}
+不能直接让大模型自由生成，例如：
+请你听这个音频并判断声音在哪里。
+推荐 prompt 初版：
+You are given structured spatial audio metadata and verified semantic labels.
+
+Generate:
+1. one spatial reasoning question,
+2. the correct answer,
+3. a structured Spatial Audio-CoT.
+
+Rules:
+- The question must require spatial information.
+- Do not invent sound sources.
+- Do not invent directions or distances.
+- Use only the provided semantic labels and spatial metadata.
+- The reasoning chain must include:
+  1. sound source identification;
+  2. semantic-spatial state description;
+  3. condition matching;
+  4. final answer inference.
+
+Metadata:
+{metadata}
+需要输出：
+llm_prompt_v1.md
+
+---
+（5）基于第一周的音频和 metadata 生成少量 pilot 样本
+要求：使用第一周已经读取的 STARSS23 样例和已经模拟出的几条 RIR 音频，生成 5–10 条 QA-CoT 小样本。
+每条样本建议包含：
+{
+  "sample_id": "sacot_000001",
+  "scene_id": "sim_0001",
+  "data_source": "simulated",
+  "audio_path": "simulated_audio/sim_0001.wav",
+  "task_type": "direction",
+  "question": "Which sound source is coming from the left side?",
+  "answer": "dog bark",
+  "spatial_facts": {
+    "sources": [
+      {
+        "source_id": "S1",
+        "semantic_label": "dog bark",
+        "semantic_description": "a dog barking sound",
+        "direction": "left",
+        "distance": 2.0,
+        "motion": "static"
+      }
+    ]
+  },
+  "spatial_cot": [
+    "First, identify the sound source in the scene: dog bark.",
+    "Next, determine its semantic and spatial state: the dog bark is located on the left side of the listener.",
+    "The question asks which sound source is coming from the left side.",
+    "The dog bark satisfies this spatial condition.",
+    "Therefore, the answer is dog bark."
+  ],
+  "semantic_label_source": "simulation_metadata",
+  "spatial_label_source": "simulation_metadata",
+  "quality_status": "unchecked"
+}
+要求：
+1.  至少包含 5 条模拟数据样本； 
+2.  如果 STARSS23 样例足够清楚，可以加入 2–3 条真实数据样本； 
+3.  每条样本必须能从 metadata 中验证答案； 
+4.  不允许 CoT 中出现 metadata 没有支持的信息。

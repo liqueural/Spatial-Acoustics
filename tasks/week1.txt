@@ -1,0 +1,4 @@
+本周任务：
+（1）学习数据集：STARSS23, 网站：https://dcase.community/challenge2023/task-sound-event-localization-and-detection-evaluated-in-real-spatial-sound-scenes。要求：熟悉空间音频的表示方式（主要看4-Mic），了解元数据，labels是如何标注的，把整个数据集的细节都搞清楚。
+（2）学习RIR模拟的方式，github网站：https://github.com/LCAV/pyroomacoustics。要求是：学会模拟RIR的方式，比如设定声源位置，麦克风位置；然后利用STARSS23数据集中的麦克风设定，模拟在不同位置的几条空间音频。在此基础上，再研究其他可操纵的参数。
+（3）推荐论文阅读：（1）Spatial Audio LLM: https://arxiv.org/abs/2402.01591; (2) 空间音频综述：https://arxiv.org/html/2508.10924v1。优先看第一篇，第二篇作为综述参考有空就读（比较长）
