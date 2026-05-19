@@ -2,8 +2,6 @@
 
 基于 [pyroomacoustics](https://github.com/LCAV/pyroomacoustics) 的三维房间脉冲响应（Room Impulse Response, RIR）模拟项目。在 3D 鞋盒房间中放置不同类型的声源，使用 4 通道正四面体麦克风阵列（参考 STARSS23 数据集）采集空间音频，用于空间声源定位与检测（SELD）研究。
 
-> **AI 辅助声明**: 本项目在 [Claude Code](https://claude.ai/code) + DeepSeek-v4-pro 的协助下完成。所有代码、可视化、文档均由 AI 根据需求描述生成，人工进行审核与调整。
-
 * * *
 
 ## 项目背景
